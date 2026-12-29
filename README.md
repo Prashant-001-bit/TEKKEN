@@ -1,6 +1,6 @@
-# BugBounty AI
+# TEKKEN
 
-BugBounty AI is an authorised security-research management workspace. The current MVP provides programme scope management with explicit allowed and excluded assets, automation-policy notes, human-review guardrails, and a local dashboard.
+TEKKEN is an authorised security-research management workspace. The current MVP provides programme scope management with explicit allowed and excluded assets, automation-policy notes, human-review guardrails, and a local dashboard.
 
 ## Current capabilities
 
