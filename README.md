@@ -15,10 +15,17 @@ BugBounty AI is an authorised security-research management workspace. The curren
 From PowerShell:
 
 ```powershell
-cd C:\Users\siwal\Documents\Codex\2026-12-23\c-users-siwal-bugbountyai\BugBountyAI
+Clone the repository:
+git clone https://github.com/Prashant-001-bit/TEKKEN.git
+
+Enter the folder:
+cd TEKKEN
+
+Install dependencies:
 python -m pip install -r requirements-dev.txt
+
+Run TEKKEN:
 python -m uvicorn main:app --reload
-```
 
 Open `http://127.0.0.1:8000/dashboard`.
 
