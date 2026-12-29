@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="BugBounty AI security research workspace" />
+    <title>BugBounty AI · Scope Intelligence</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">B</div>
+          <div>
+            <strong>BugBounty AI</strong>
+            <span>Research workspace</span>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="button primary sidebar-action" id="sidebar-new-programme">+ New programme</button>
+          <button class="button secondary sidebar-action" id="sidebar-new-research">+ Research session</button>
+        </div>
+        <nav class="nav" aria-label="Primary navigation">
+          <a class="nav-link active" href="/dashboard"><span>⌂</span>Overview</a>
+          <a class="nav-link" href="#programmes"><span>◎</span>Programmes</a>
+          <a class="nav-link" href="#recon-results"><span>⌁</span>Recon results</a>
+          <a class="nav-link" href="#findings"><span>◇</span>Findings</a>
+          <a class="nav-link" href="#programmes"><span>▤</span>Reports &amp; exports</a>
+        </nav>
+        <nav class="nav nav-secondary" aria-label="Research navigation">
+          <a class="nav-link" href="#burp-captures"><span>↳</span>Burp captures</a>
+          <a class="nav-link" href="#toolbox"><span>⌘</span>Research toolbox</a>
+          <a class="nav-link" href="#evidence"><span>✦</span>Evidence queue</a>
+          <a class="nav-link" href="#severity"><span>☆</span>Severity</a>
+          <a class="nav-link" href="#research-sessions"><span>◈</span>Research sessions</a>
+          <a class="nav-link" href="#analysis-history"><span>◷</span>Analysis history</a>
+          <a class="nav-link" href="#assistant-chat"><span>◉</span>AI assistant</a>
+        </nav>
+        <div class="sidebar-programmes">
+          <div class="sidebar-section-title">Programmes</div>
+          <div id="sidebar-programme-list"><span class="sidebar-empty">No programmes yet</span></div>
+        </div>
+        <div class="sidebar-footer">
+          <div class="guardrail">
+            <span class="status-dot"></span>
+            <div><strong>Human review active</strong><small>Scope decisions stay with you</small></div>
+          </div>
+          <small class="version">MVP 0.2.0</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Security research management</p>
+            <h1>Scope intelligence</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="api-status"><span class="status-dot"></span>System healthy</span>
+            <button class="button primary" id="new-programme-button">+ New programme</button>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Programme summary">
+          <article class="stat-card"><span class="stat-label">Total programmes</span><strong id="total-programmes">—</strong><small>Tracked research programmes</small></article>
+          <article class="stat-card"><span class="stat-label">Active scope</span><strong id="active-programmes">—</strong><small>Currently available for research</small></article>
+          <article class="stat-card"><span class="stat-label">Scoped assets</span><strong id="scoped-assets">—</strong><small>Allowed targets across programmes</small></article>
+          <article class="stat-card accent"><span class="stat-label">Guardrail</span><strong>Manual</strong><small>Automation restrictions respected</small></article>
+        </section>
+
+        <section class="content-card toolbox-card" id="toolbox">
+          <div class="section-heading">
+            <div><p class="eyebrow">Authorised tooling</p><h2>Research toolbox</h2><p class="section-subtitle">Detect installed tools, preview fixed commands, and run only against a selected programme asset.</p></div>
+            <button class="button secondary" id="refresh-tools-button">Refresh status</button>
+          </div>
+          <div id="toolbox-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div id="tool-grid" class="tool-grid"><article class="tool-card tool-loading">Loading tool status…</article></div>
+          <div class="tool-runner">
+            <div><p class="eyebrow">Scope-gated launcher</p><h3>Run a verified tool</h3><p class="tool-copy">Commands are allowlisted. The assistant cannot invent flags, leave programme scope, or launch high-impact tools automatically.</p></div>
+            <div class="tool-form">
+              <label>Tool<select id="tool-selector" aria-label="Choose toolbox tool"><option value="">Choose tool</option></select></label>
+              <label>Programme<select id="tool-programme" aria-label="Choose toolbox programme"><option value="">Choose programme</option></select></label>
+              <label>Approved asset<input id="tool-asset" placeholder="app.example.com or https://app.example.com" /></label>
+            </div>
+            <label class="tool-approval"><input id="tool-approval" type="checkbox" /> I approve this one scope-checked run.</label>
+            <div class="tool-actions"><button class="button secondary" id="preview-tool-button">Preview command</button><button class="button primary" id="run-tool-button">Run selected tool</button></div>
+            <pre id="tool-command-preview" class="tool-command">Select a tool and approved asset to preview the fixed command.</pre>
+          </div>
+          <div class="tool-runs"><div class="tool-runs-heading"><div><p class="eyebrow">Local audit trail</p><h3>Recent tool runs</h3></div><span class="chat-status"><span class="status-dot"></span>Stored locally</span></div><div class="table-wrap"><table><thead><tr><th>Tool</th><th>Asset</th><th>Status</th><th>Command</th><th>Started</th></tr></thead><tbody id="tool-run-rows"><tr><td colspan="5" class="empty-state">No tool runs recorded yet.</td></tr></tbody></table></div></div>
+        </section>
+
+        <section class="content-card" id="programmes">
+          <div class="section-heading">
+            <div><p class="eyebrow">Programme scope manager</p><h2>Research programmes</h2></div>
+            <div class="filters"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search programmes" /></label><select id="status-filter" aria-label="Filter by status"><option value="">All status</option><option value="active">Active</option><option value="paused">Paused</option><option value="archived">Archived</option></select><button class="button secondary" id="scope-import-button">Import scope</button></div>
+          </div>
+          <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Programme</th><th>Platform</th><th>Allowed assets</th><th>Policy</th><th>Status</th><th>Updated</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="programme-rows"><tr><td colspan="7" class="empty-state">Loading programmes…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="content-card" id="recon-results">
+          <div class="section-heading">
+            <div><p class="eyebrow">Manual / imported intelligence</p><h2>Reconnaissance results</h2></div>
+            <button class="button primary" id="new-recon-button">+ Add result</button>
+          </div>
+          <div id="recon-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Asset</th><th>Type</th><th>Result</th><th>Source</th><th>Confidence</th><th>Review</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="recon-rows"><tr><td colspan="7" class="empty-state">Loading reconnaissance results…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="content-card" id="burp-captures">
+          <div class="section-heading"><div><p class="eyebrow">Passive evidence intake</p><h2>Burp captures</h2></div><button class="button primary" id="new-capture-button">+ Import capture</button></div>
+          <div id="capture-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Method / URL</th><th>Status</th><th>Review</th><th>Imported</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="capture-rows"><tr><td colspan="6" class="empty-state">Loading Burp captures…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="content-card" id="findings">
+          <div class="section-heading">
+            <div><p class="eyebrow">Human-reviewed vulnerability intelligence</p><h2>Findings</h2></div>
+            <button class="button primary" id="new-finding-button">+ Add finding</button>
+          </div>
+          <div id="finding-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Finding</th><th>Asset</th><th>Severity</th><th>Confidence</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="finding-rows"><tr><td colspan="6" class="empty-state">Loading findings…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="content-card" id="evidence">
+          <div class="section-heading">
+            <div><p class="eyebrow">Human validation queue</p><h2>Evidence</h2></div>
+            <button class="button primary" id="new-evidence-button">+ Add evidence</button>
+          </div>
+          <div id="evidence-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap"><table><thead><tr><th>Evidence</th><th>Finding</th><th>Kind</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="evidence-rows"><tr><td colspan="5" class="empty-state">Loading evidence…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="content-card" id="severity">
+          <div class="section-heading"><div><p class="eyebrow">Explainable human decision support</p><h2>Severity assessments</h2></div><button class="button primary" id="new-assessment-button">+ Assess severity</button></div>
+          <div id="severity-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap"><table><thead><tr><th>Finding</th><th>Suggested</th><th>Rationale</th><th>Decision</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="severity-rows"><tr><td colspan="5" class="empty-state">Loading assessments…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="content-card" id="research-sessions">
+          <div class="section-heading"><div><p class="eyebrow">Operator planning layer</p><h2>Research sessions</h2></div><div class="section-actions"><select id="research-analysis-programme" aria-label="Programme for evidence analysis"><option value="">Choose programme</option></select><button class="button secondary" id="analyze-evidence-button">Analyze stored evidence</button><button class="button primary" id="new-research-button">+ New session</button></div></div>
+          <div id="research-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div class="table-wrap"><table><thead><tr><th>Session</th><th>Programme</th><th>Objective</th><th>Status</th><th>Tasks</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="research-rows"><tr><td colspan="6" class="empty-state">Loading research sessions…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="content-card" id="analysis-history">
+          <div class="section-heading"><div><p class="eyebrow">Local audit trail</p><h2>Analysis history</h2></div><span class="chat-status"><span class="status-dot"></span>Stored evidence only</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Programme</th><th>Run type</th><th>Capture</th><th>Draft candidates</th><th>Status</th><th>Started</th></tr></thead><tbody id="analysis-run-rows"><tr><td colspan="6" class="empty-state">Loading analysis history…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="content-card chat-card" id="assistant-chat">
+          <div class="section-heading"><div><p class="eyebrow">Grounded research assistant</p><h2>Ask BugBounty AI</h2></div><div class="chat-actions"><span class="chat-status"><span class="status-dot"></span>Evidence-first mode</span><select id="chat-history" aria-label="Conversation history"><option value="">New conversation</option></select><button class="button secondary" id="new-chat-button">New chat</button></div></div>
+          <div class="chat-welcome"><div class="assistant-orb">B</div><div><p class="eyebrow">Your research copilot</p><h3>What are you investigating?</h3><p>Ask about authorised scope, imported recon, Burp evidence, findings, or the next safe review step.</p></div></div>
+          <div class="chat-suggestions" aria-label="Suggested prompts"><button class="prompt-chip" type="button" data-prompt="Summarize the active programme scope and exclusions.">Summarize active scope</button><button class="prompt-chip" type="button" data-prompt="Show the highest-priority stored evidence that needs human review.">Prioritize evidence</button><button class="prompt-chip" type="button" data-prompt="What safe manual checks should I perform next from the stored recon?">Next safe checks</button></div>
+          <div id="chat-messages" class="chat-messages"><div class="chat-message assistant"><strong>BugBounty AI</strong><p>Give me a question, programme, or scope/link context. I’ll use stored project data and clearly separate supplied context from verified evidence.</p></div></div>
+          <div class="chat-context"><label>Programme<select id="chat-programme"><option value="">All programmes</option></select></label><label>Scope or links context<textarea id="chat-context-input" rows="2" placeholder="Paste authorised scope notes or links here…"></textarea></label></div>
+          <form id="chat-form" class="chat-form"><input id="chat-input" required minlength="3" maxlength="1000" placeholder="Ask about scope, recon, findings, or next steps…" autocomplete="off" /><button class="button primary" type="submit">Send</button></form>
+          <div id="chat-feedback" class="feedback" role="status" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="programme-dialog">
+      <form method="post" id="programme-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Scope definition</p><h2 id="dialog-title">New programme</h2></div><button type="button" class="icon-button" id="close-dialog" aria-label="Close">×</button></div>
+        <input type="hidden" id="programme-id" />
+        <div class="form-grid">
+          <label>Programme name<input id="programme-name" required minlength="2" maxlength="120" placeholder="e.g. Example Security Programme" /></label>
+          <label>Platform<input id="programme-platform" required minlength="2" maxlength="80" placeholder="e.g. HackerOne" /></label>
+          <label class="wide">Allowed assets <span class="hint">One domain, URL, or target per line</span><textarea id="programme-allowed" required rows="4" placeholder="app.example.com&#10;api.example.com"></textarea></label>
+          <label class="wide">Excluded assets <span class="hint">Optional explicit exclusions</span><textarea id="programme-excluded" rows="3" placeholder="admin.example.com"></textarea></label>
+          <label>Status<select id="programme-status"><option value="active">Active</option><option value="paused">Paused</option><option value="archived">Archived</option></select></label>
+          <label>Automation rules<textarea id="programme-rules" rows="3" placeholder="Manual review only…"></textarea></label>
+          <label class="wide">Notes<textarea id="programme-notes" rows="3" placeholder="Context for this programme"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Cancel</button><button type="submit" class="button primary">Save programme</button></div>
+      </form>
+    </dialog>
+    <dialog id="scope-import-dialog">
+      <form method="post" id="scope-import-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Paste approved scope</p><h2>Import scope text</h2></div><button type="button" class="icon-button" id="close-scope-import-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label>Programme name<input id="scope-import-name" required minlength="2" maxlength="120" placeholder="Example programme" /></label>
+          <label>Platform<input id="scope-import-platform" required minlength="2" maxlength="80" value="HackerOne" /></label>
+          <label class="wide">Allowed/excluded scope text <span class="hint">Use headings “In scope” and “Out of scope”, or prefixes + and -</span><textarea id="scope-import-raw" required minlength="3" rows="8" placeholder="In scope&#10;app.example.com&#10;+ api.example.com&#10;Out of scope&#10;admin.example.com"></textarea></label>
+          <label class="wide">Automation rules<textarea id="scope-import-rules" rows="2"></textarea></label>
+          <label class="wide">Notes<textarea id="scope-import-notes" rows="2"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-scope-import-dialog">Cancel</button><button type="submit" class="button primary">Import scope</button></div>
+      </form>
+    </dialog>
+    <dialog id="finding-dialog">
+      <form method="post" id="finding-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Evidence-based assessment</p><h2>Record finding</h2></div><button type="button" class="icon-button" id="close-finding-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label>Programme<select id="finding-programme" required></select></label>
+          <label>Evidence link<select id="finding-recon"><option value="">No linked recon result</option></select></label>
+          <label class="wide">Title<input id="finding-title" required minlength="5" placeholder="e.g. Reflected input in search endpoint" /></label>
+          <label>In-scope asset<input id="finding-asset" required placeholder="app.example.com" /></label>
+          <label>Vulnerability type<input id="finding-type" required placeholder="Cross-site scripting" /></label>
+          <label>Severity<select id="finding-severity"><option value="informational">Informational</option><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+          <label>Confidence<select id="finding-confidence"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label class="wide">Description<textarea id="finding-description" required minlength="20" rows="3"></textarea></label>
+          <label>Impact<textarea id="finding-impact" required minlength="10" rows="3"></textarea></label>
+          <label>Remediation<textarea id="finding-remediation" rows="3"></textarea></label>
+          <label class="wide">Evidence <span class="hint">Record only evidence you personally observed or imported</span><textarea id="finding-evidence" required minlength="10" rows="3"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-finding-dialog">Cancel</button><button type="submit" class="button primary">Save finding</button></div>
+      </form>
+    </dialog>
+    <dialog id="recon-dialog">
+      <form method="post" id="recon-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Evidence intake</p><h2>Record reconnaissance</h2></div><button type="button" class="icon-button" id="close-recon-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label>Programme<select id="recon-programme" required></select></label>
+          <label>Result type<select id="recon-type" required><option value="subdomain">Subdomain</option><option value="endpoint">Endpoint</option><option value="technology">Technology</option><option value="port">Port</option><option value="dns">DNS</option><option value="certificate">Certificate</option><option value="other">Other</option></select></label>
+          <label class="wide">In-scope asset<input id="recon-asset" required placeholder="app.example.com" /></label>
+          <label class="wide">Observed result<textarea id="recon-value" required rows="3" placeholder="Record the observed value or finding exactly as supplied"></textarea></label>
+          <label>Source<input id="recon-source" required placeholder="Manual review" /></label>
+          <label>Confidence<select id="recon-confidence"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label class="wide">Notes<textarea id="recon-notes" rows="3" placeholder="Evidence context and review notes"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-recon-dialog">Cancel</button><button type="submit" class="button primary">Save result</button></div>
+      </form>
+    </dialog>
+    <dialog id="capture-dialog">
+      <form method="post" id="capture-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Passive evidence intake</p><h2>Import Burp capture</h2></div><button type="button" class="icon-button" id="close-capture-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label>Programme<select id="capture-programme" required></select></label>
+          <label>Research session <span class="hint">Optional</span><select id="capture-session"><option value="">No linked session</option></select></label>
+          <label>Asset<input id="capture-asset" required placeholder="app.example.com" /></label>
+          <label>Method<input id="capture-method" required maxlength="12" value="GET" /></label>
+          <label>Status code<input id="capture-status" required type="number" min="100" max="599" value="200" /></label>
+          <label class="wide">URL<input id="capture-url" required placeholder="https://app.example.com/account" /></label>
+          <label class="wide">Request<textarea id="capture-request" required minlength="10" rows="5" placeholder="Paste the selected Burp request"></textarea></label>
+          <label class="wide">Response<textarea id="capture-response" required minlength="10" rows="7" placeholder="Paste the selected Burp response"></textarea></label>
+          <label class="wide">Notes<textarea id="capture-notes" rows="2"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-capture-dialog">Cancel</button><button type="submit" class="button primary">Import capture</button></div>
+      </form>
+    </dialog>
+    <dialog id="evidence-dialog">
+      <form method="post" id="evidence-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Evidence intake</p><h2>Attach evidence</h2></div><button type="button" class="icon-button" id="close-evidence-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label class="wide">Finding<select id="evidence-finding" required></select></label>
+          <label>Kind<select id="evidence-kind"><option value="request">Request</option><option value="response">Response</option><option value="screenshot">Screenshot</option><option value="log">Log</option><option value="note">Note</option><option value="other">Other</option></select></label>
+          <label>Source<input id="evidence-source" required placeholder="Manual browser capture" /></label>
+          <label class="wide">Title<input id="evidence-title" required minlength="3" placeholder="Captured response" /></label>
+          <label class="wide">Content<textarea id="evidence-content" required minlength="10" rows="6" placeholder="Paste or describe observed evidence exactly"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-evidence-dialog">Cancel</button><button type="submit" class="button primary">Save evidence</button></div>
+      </form>
+    </dialog>
+    <dialog id="severity-dialog">
+      <form method="post" id="severity-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Transparent scoring</p><h2>Assess severity</h2></div><button type="button" class="icon-button" id="close-severity-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label class="wide">Finding<select id="severity-finding" required></select></label>
+          <label>Impact<select id="severity-impact"><option value="none">None</option><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label>Exploitability<select id="severity-exploitability"><option value="none">None</option><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label>Scope breadth<select id="severity-scope"><option value="none">None</option><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label>User interaction<select id="severity-interaction"><option value="required">Required</option><option value="not_required">Not required</option></select></label>
+          <label class="wide">Notes<textarea id="severity-notes" rows="3"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-severity-dialog">Cancel</button><button type="submit" class="button primary">Generate suggestion</button></div>
+      </form>
+    </dialog>
+    <dialog id="research-dialog">
+      <form method="post" id="research-form" class="dialog-card">
+        <div class="dialog-heading"><div><p class="eyebrow">Authorized research plan</p><h2>New research session</h2></div><button type="button" class="icon-button" id="close-research-dialog" aria-label="Close">×</button></div>
+        <div class="form-grid">
+          <label>Programme<select id="research-programme" required></select></label>
+          <label>In-scope focus asset <span class="hint">Optional</span><input id="research-asset" placeholder="app.example.com" /></label>
+          <label class="wide">Session name<input id="research-name" required minlength="2" maxlength="120" placeholder="API authorization review" /></label>
+          <label class="wide">Objective<textarea id="research-objective" required minlength="10" maxlength="2000" placeholder="Review imported evidence for access-control inconsistencies…"></textarea></label>
+          <label class="wide">Notes<textarea id="research-notes" maxlength="5000" rows="3" placeholder="Keep assumptions and evidence provenance here"></textarea></label>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-research-dialog">Cancel</button><button type="submit" class="button primary">Create session</button></div>
+      </form>
+    </dialog>
+    <dialog id="research-tasks-dialog">
+      <div class="dialog-card"><div class="dialog-heading"><div><p class="eyebrow">Human-guided workflow</p><h2 id="research-tasks-title">Session tasks</h2></div><button type="button" class="icon-button" id="close-research-tasks-dialog" aria-label="Close">×</button></div><div id="research-task-list" class="research-task-list"></div></div>
+    </dialog>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
